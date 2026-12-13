@@ -7,6 +7,7 @@ import io.jsonwebtoken.security.Keys;
 import io.jsonwebtoken.security.SignatureException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Component;
 
 import javax.crypto.SecretKey;
@@ -29,12 +30,15 @@ public class JwtUtils {
     }
 
     public String generateToken(AppUserDetails userDetails) {
-        return generateTokenFromUsername(userDetails.getUsername());
-    }
+        var roles = userDetails.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .toList();
 
-    public String generateTokenFromUsername(String username) {
         return Jwts.builder()
-                .subject(username)
+                .subject(userDetails.getUsername())
+                .claim("userId", userDetails.getId())
+                .claim("email", userDetails.getEmail())
+                .claim("roles", roles)
                 .issuedAt(new Date())
                 .expiration(new Date(new Date().getTime() + tokenExpiration.toMillis()))
                 .signWith(getSignInKey(), Jwts.SIG.HS512)
