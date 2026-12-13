@@ -86,7 +86,7 @@ public class AuthService {
                     User tokenUser = userRepository.findById(userId).orElseThrow(
                             () -> new RefreshTokenException(MessageFormat
                                     .format("Exception of trying to get refresh token from userId: {0}", userId)));
-                    String token = jwtUtils.generateTokenFromUsername(tokenUser.getUsername());
+                    String token = jwtUtils.generateToken(new AppUserDetails(tokenUser));
                     return new RefreshTokenResponse(token, refreshTokenService.save(userId).getToken());
                 }).orElseThrow(() -> new RefreshTokenException(refreshToken, "Refresh token not found"));
     }
